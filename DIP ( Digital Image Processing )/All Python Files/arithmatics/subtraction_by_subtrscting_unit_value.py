@@ -4,7 +4,7 @@ import matplotlib.pyplot as plt
 
 img = Image.open(r"D:\BCA\PROGRAMMING LANGUAGES\PYTHON\DIP ( Digital Image Processing )\Horizontal_flip.jpg").convert("L")
 
-value = 50
+value = 100
 
 img2 = ImageChops.subtract(img, Image.new("L", img.size, value))
 

@@ -5,7 +5,7 @@ import matplotlib.pyplot as plt
 
 img = Image.open(r"D:\BCA\PROGRAMMING LANGUAGES\PYTHON\DIP ( Digital Image Processing )\Horizontal_flip.jpg").convert("L")
 
-value = 2
+value = 50
 
 img2 = (np.array(img, dtype=float) / value).astype(np.uint8)
 
