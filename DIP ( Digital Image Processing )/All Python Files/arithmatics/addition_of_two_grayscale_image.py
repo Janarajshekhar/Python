@@ -1,9 +1,8 @@
 from PIL import Image, ImageChops
 import matplotlib.pyplot as plt
 
-img1 = Image.open(r"D:\BCA\PROGRAMMING LANGUAGES\PYTHON\DIP ( Digital Image Processing )\Horizontal_flip.jpg")
-img2 = Image.open(r"D:\BCA\PROGRAMMING LANGUAGES\PYTHON\DIP ( Digital Image Processing )\Vertical_flip.jpg")
-
+img1 = Image.open(r"D:\BCA\PROGRAMMING LANGUAGES\PYTHON\DIP ( Digital Image Processing )\Images\gray_image_6.png").convert("L")
+img2 = Image.open(r"D:\BCA\PROGRAMMING LANGUAGES\PYTHON\DIP ( Digital Image Processing )\Images\gray_image_7.png").convert("L")
 img2 = img2.resize(img1.size)
 
 img3 = ImageChops.add(img1, img2)
