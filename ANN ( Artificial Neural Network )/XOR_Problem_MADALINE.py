@@ -1,81 +1,63 @@
-
 import numpy as np
 
-# Input patterns
-X = np.array([
-    [1, 1],
-    [1, -1],
-    [-1, 1],
-    [-1, -1]
-])
-
-# XOR output
-T = np.array([-1, 1, 1, -1])
-
-# Hidden neuron target values
-T1 = np.array([-1, 1, 1, 1])  # OR
-T2 = np.array([1, 1, 1, -1])  # NAND
-
-# Activation function
 def activation_function(z):
-    if z >= 0:
-        return 1
-    else:
-        return -1
+    return 1 if z >= 0 else -1
 
-# Initial weights and bias
-w1 = np.array([0.05, 0.2])
-b1 = 0.3
+X = np.array([
+    [1,1],
+    [1,-1], 
+    [-1,1], 
+    [-1,-1]
+])
+t = np.array([-1, 1, 1, -1])
 
-w2 = np.array([0.1, 0.2])
-b2 = 0.15
-
+w11, w21, b1 = 0.05, 0.2, 0.3
+w12, w22, b2 = 0.1, 0.2, 0.15
+v1, v2, b3 = 0.5, 0.5, 0.5
 alpha = 0.5
+i = 0
 
-# Training hidden neurons
-for target, w, b in [(T1, w1, b1), (T2, w2, b2)]:
+while True:
+    i += 1
+    for (x1, x2), target in zip(X, t):
+        Z_in1 = w11*x1 + w21*x2 + b1
+        Z_in2 = w12*x1 + w22*x2 + b2
+        Z1 = activation_function(Z_in1)
+        Z2 = activation_function(Z_in2)
 
-    for epoch in range(100):
-        error = 0
+        Y_in = Z1*v1 + Z2*v2 + b3
+        Y = activation_function(Y_in)
 
-        for x, t in zip(X, target):
+        if Y != target and target == -1:
+            if Z_in1 >= 0:
+                w11 += alpha * (target - Z_in1) * x1
+                w21 += alpha * (target - Z_in1) * x2
+                b1 += alpha * (target - Z_in1)
+            if Z_in2 >= 0:
+                w12 += alpha * (target - Z_in2) * x1
+                w22 += alpha * (target - Z_in2) * x2
+                b2 += alpha * (target - Z_in2)
+        elif Y != target and target == 1:
+            if abs(Z_in1) < abs(Z_in2):
+                w11 += alpha * (target - Z_in1) * x1
+                w21 += alpha * (target - Z_in1) * x2
+                b1 += alpha * (target - Z_in1)
+            else:
+                w12 += alpha * (target - Z_in2) * x1
+                w22 += alpha * (target - Z_in2) * x2
+                b2 += alpha * (target - Z_in2)
 
-            z_in = np.dot(w, x) + b
-            z = activation_function(z_in)
+    print(f"\nIteration {i} :")
+    print(f"w11 = {w11:.4f}, w21 = {w21:.4f}, b1 = {b1:.4f}")
+    print(f"w12 = {w12:.4f}, w22 = {w22:.4f}, b2 = {b2:.4f}")
 
-            if z != t:
-                w += alpha * (t - z_in) * x
-                b += alpha * (t - z_in)
-                error += 1
+    if Y == target:
+        print("\nTraining stopped: Error condition satisfied.")
+        break
 
-        if error == 0:
-            break
-
-# Output layer weights
-v1 = 0.5
-v2 = 0.5
-b3 = -0.5
-
-# Testing XOR
-print("XOR using MADALINE")
-print("------------------")
-
-for x in X:
-
-    z_in1 = np.dot(w1, x) + b1
-    z_in2 = np.dot(w2, x) + b2
-
-    z1 = activation_function(z_in1)
-    z2 = activation_function(z_in2)
-
-    y_in = z1 * v1 + z2 * v2 + b3
-
-    y = activation_function(y_in)
-
-    print(x, "Output:", y)
-
-print("\nFinal Weights:")
-print("w1 =", w1)
-print("b1 =", b1)
-print("w2 =", w2)
-print("b2 =", b2)
+print("\nFinal XOR Gate Output:")
+for x1, x2 in X:
+    Z1 = activation_function(w11*x1 + w21*x2 + b1)
+    Z2 = activation_function(w12*x1 + w22*x2 + b2)
+    Y_in = Z1*v1 + Z2*v2 + b3
+    print(f"({x1} , {x2}) --> Y_in={Y_in:.4f} --> output={activation_function(Y_in)}")
