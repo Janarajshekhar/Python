@@ -1,30 +1,81 @@
+
 import numpy as np
 
-X = np.array([[1,1],[1,-1],[-1,1],[-1,-1]])
-t = np.array([-1,1,1,-1])
-W = np.array([[0.05,0.1],[0.2,0.2]])
-b = np.array([0.3,0.3])
-v1 = v2 = b3 = 0.5
-a = 0.1
+# Input patterns
+X = np.array([
+    [1, 1],
+    [1, -1],
+    [-1, 1],
+    [-1, -1]
+])
 
-f = lambda x: np.where(x >= 0, 1, -1)
+# XOR output
+T = np.array([-1, 1, 1, -1])
 
-for e in range(100):
-    error = 0
-    for x, target in zip(X, t):
-        zin = b + W.T @ x
-        z = f(zin)
-        y = f(b3 + z @ [v1,v2])
-        if y != target:
-            error += 1
-            j = np.argmin(abs(zin)) if target == 1 else np.where(zin > 0)[0]
-            for k in np.atleast_1d(j):
-                d = a * (target - zin[k])
-                W[:,k] += d*x
-                b[k] += d
-    if error == 0: break
+# Hidden neuron target values
+T1 = np.array([-1, 1, 1, 1])  # OR
+T2 = np.array([1, 1, 1, -1])  # NAND
 
-print("Epoch:", e+1)
+# Activation function
+def activation_function(z):
+    if z >= 0:
+        return 1
+    else:
+        return -1
+
+# Initial weights and bias
+w1 = np.array([0.05, 0.2])
+b1 = 0.3
+
+w2 = np.array([0.1, 0.2])
+b2 = 0.15
+
+alpha = 0.5
+
+# Training hidden neurons
+for target, w, b in [(T1, w1, b1), (T2, w2, b2)]:
+
+    for epoch in range(100):
+        error = 0
+
+        for x, t in zip(X, target):
+
+            z_in = np.dot(w, x) + b
+            z = activation_function(z_in)
+
+            if z != t:
+                w += alpha * (t - z_in) * x
+                b += alpha * (t - z_in)
+                error += 1
+
+        if error == 0:
+            break
+
+# Output layer weights
+v1 = 0.5
+v2 = 0.5
+b3 = -0.5
+
+# Testing XOR
+print("XOR using MADALINE")
+print("------------------")
+
 for x in X:
-    z = f(b + W.T @ x)
-    print(f(x), "Output:", f(b3 + z @ [v1,v2]))
+
+    z_in1 = np.dot(w1, x) + b1
+    z_in2 = np.dot(w2, x) + b2
+
+    z1 = activation_function(z_in1)
+    z2 = activation_function(z_in2)
+
+    y_in = z1 * v1 + z2 * v2 + b3
+
+    y = activation_function(y_in)
+
+    print(x, "Output:", y)
+
+print("\nFinal Weights:")
+print("w1 =", w1)
+print("b1 =", b1)
+print("w2 =", w2)
+print("b2 =", b2)
