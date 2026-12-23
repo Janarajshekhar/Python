@@ -1,7 +1,11 @@
 import numpy as np
 
 def activation_function(z):
-    return 1 if z >= 0 else -1
+    if z >= 0 :
+        return 1
+    else :
+        return -1
+    # return 1 if z >= 0 else -1
 
 X = np.array([
     [1,1],
